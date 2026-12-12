@@ -6,6 +6,13 @@ Jonah — have arrived at an empty green. Build them a village worth living in.
 
 No build step, no dependencies: plain HTML, CSS and JavaScript.
 
+## Also in this repo: Majlis
+
+[`ollama-chat/`](ollama-chat/) contains **Majlis**, a calm, beautiful chat
+interface for your local [Ollama](https://ollama.com) models — streaming
+replies, conversation history, and the same ivory/olive/terracotta style.
+See [`ollama-chat/README.md`](ollama-chat/README.md) to run it.
+
 ## How to play
 
 - **Build**: choose a building from the Build menu, then click a tile on the
