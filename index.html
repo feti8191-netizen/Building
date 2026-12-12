@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Village — a Digital Civilization game</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wordmark">The Village</div>
+  <p class="tagline">A small village-building game, inspired by Digital Civilization</p>
+</header>
+
+<section class="resource-bar" aria-label="Village resources">
+  <div class="resource"><span class="r-label">Day</span><span class="r-value" id="res-day">1</span></div>
+  <div class="resource"><span class="r-label">Wood</span><span class="r-value" id="res-wood">0</span></div>
+  <div class="resource"><span class="r-label">Stone</span><span class="r-value" id="res-stone">0</span></div>
+  <div class="resource"><span class="r-label">Food</span><span class="r-value" id="res-food">0</span></div>
+  <div class="resource"><span class="r-label">Gold</span><span class="r-value" id="res-gold">0</span></div>
+  <div class="resource"><span class="r-label">Population</span><span class="r-value" id="res-pop">0</span></div>
+  <div class="resource"><span class="r-label">Happiness</span><span class="r-value" id="res-happy">0</span></div>
+</section>
+
+<div id="win-banner" class="win-banner" hidden>
+  <strong>The village has flourished.</strong>
+  Town hall built, twenty souls strong, and content. You win — keep playing as long as you like.
+</div>
+
+<main class="layout">
+  <section class="world-panel">
+    <div class="panel-head">
+      <h2>The Village Green</h2>
+      <div class="actions">
+        <button id="advance-day" class="btn btn-primary" type="button">Advance Day →</button>
+        <button id="reset-game" class="btn" type="button">Reset</button>
+      </div>
+    </div>
+    <p class="hint" id="build-hint">Choose a building on the right, then click a tile to place it.</p>
+    <div id="grid" class="grid" role="grid" aria-label="Village map"></div>
+    <div class="legend">
+      <span><i class="swatch terrain-grass"></i> Grass</span>
+      <span><i class="swatch terrain-forest"></i> Forest (lumber bonus)</span>
+      <span><i class="swatch terrain-hill"></i> Hill (quarry bonus)</span>
+      <span><i class="swatch terrain-water"></i> River</span>
+    </div>
+
+    <div class="goal">
+      <h3>The Goal</h3>
+      <ul id="goal-list"></ul>
+    </div>
+  </section>
+
+  <aside class="side-panel">
+    <section>
+      <h2>Build</h2>
+      <div id="build-menu" class="build-menu"></div>
+      <button id="demolish-mode" class="btn btn-wide" type="button">Demolish (refund half)</button>
+    </section>
+
+    <section>
+      <h2>The Inhabitants</h2>
+      <ul id="villagers" class="villagers"></ul>
+    </section>
+
+    <section>
+      <h2>The Chronicle</h2>
+      <ul id="chronicle" class="chronicle"></ul>
+    </section>
+  </aside>
+</main>
+
+<footer class="footer">
+  <p>Six founders — Mira, Tomas, Ingrid, Elias, Sana and Jonah — and whatever village you build for them. Progress saves automatically in your browser.</p>
+</footer>
+
+<script src="js/game.js"></script>
+</body>
+</html>
