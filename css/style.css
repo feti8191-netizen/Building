@@ -505,3 +505,86 @@ code { font-family: var(--mono); font-size: 0.88em; }
   .empty-state h1 { font-size: 30px; }
   .connection-status { margin-left: 0; width: 100%; }
 }
+
+/* ---------- Search, model info, message actions ---------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.search-box { display: block; margin-top: 14px; }
+.search-box input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 9px 11px;
+}
+.search-box input::placeholder { color: var(--muted); }
+
+.conversation-empty {
+  color: var(--muted);
+  font-size: 13.5px;
+  padding: 10px;
+  margin: 0;
+}
+
+.sidebar-foot-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.model-info { font-size: 12.5px; color: var(--muted); }
+
+.connection-status::before {
+  content: "";
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  margin-right: 7px;
+  vertical-align: 1px;
+}
+.connection-status.ok::before { background: var(--olive); }
+.connection-status.bad::before { background: var(--terracotta); }
+
+.message-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.message:hover .message-actions,
+.message:focus-within .message-actions { opacity: 1; }
+.message-actions .mini-btn { font-size: 12.5px; padding: 3px 8px; }
+
+.shortcuts-note { color: var(--muted); font-size: 13px; margin: 16px 0 0; }
+.shortcuts-note kbd {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+/* Visible keyboard focus everywhere */
+button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, a:focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 2px;
+}
+.composer-input:focus-visible { outline: none; }
+
+/* Conversation actions reachable by keyboard, not hover-only */
+.conversation-item:focus-within .conversation-actions { display: flex; }
+
+@media (max-width: 760px) {
+  .message-actions { opacity: 1; }
+  .model-info { width: 100%; }
+}

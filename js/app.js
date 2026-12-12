@@ -15,8 +15,11 @@
     menuBtn: $("menu-btn"),
     newChatBtn: $("new-chat-btn"),
     conversationList: $("conversation-list"),
+    searchInput: $("search-input"),
     settingsBtn: $("settings-btn"),
+    exportBtn: $("export-btn"),
     modelSelect: $("model-select"),
+    modelInfo: $("model-info"),
     refreshModelsBtn: $("refresh-models-btn"),
     connectionStatus: $("connection-status"),
     banner: $("ollama-banner"),
@@ -81,9 +84,18 @@
 
   function renderSidebar() {
     els.conversationList.innerHTML = "";
-    conversations
-      .slice()
-      .sort(function (a, b) { return b.updatedAt - a.updatedAt; })
+    var visible = Core.filterConversations(conversations, els.searchInput.value)
+      .sort(function (a, b) { return b.updatedAt - a.updatedAt; });
+    if (!visible.length) {
+      var note = document.createElement("p");
+      note.className = "conversation-empty";
+      note.textContent = conversations.length
+        ? "No conversations match your search."
+        : "No conversations yet.";
+      els.conversationList.appendChild(note);
+      return;
+    }
+    visible
       .forEach(function (conv) {
         var item = document.createElement("div");
         item.className = "conversation-item" + (conv.id === activeId ? " active" : "");
@@ -107,6 +119,7 @@
         rename.type = "button";
         rename.className = "mini-btn";
         rename.textContent = "Rename";
+        rename.setAttribute("aria-label", "Rename " + conv.title);
         rename.addEventListener("click", function () {
           var next = window.prompt("Conversation name", conv.title);
           if (next && next.trim()) {
@@ -121,6 +134,7 @@
         del.type = "button";
         del.className = "mini-btn";
         del.textContent = "Delete";
+        del.setAttribute("aria-label", "Delete " + conv.title);
         del.addEventListener("click", function () {
           if (!window.confirm('Delete "' + conv.title + '"? This cannot be undone.')) { return; }
           conversations = conversations.filter(function (c) { return c.id !== conv.id; });
@@ -157,7 +171,29 @@
     } catch (e) { return ""; }
   }
 
-  function messageElement(message) {
+  function copyText(text, btn) {
+    function done() {
+      if (!btn) { return; }
+      var original = btn.textContent;
+      btn.textContent = "Copied";
+      setTimeout(function () { btn.textContent = original; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  }
+
+  function messageElement(message, isLast) {
     var wrap = document.createElement("article");
     wrap.className = "message " + message.role;
 
@@ -178,6 +214,28 @@
 
     wrap.appendChild(meta);
     wrap.appendChild(body);
+
+    if (message.role === "assistant" && message.content) {
+      var actions = document.createElement("div");
+      actions.className = "message-actions";
+      var copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "mini-btn message-copy-btn";
+      copyBtn.textContent = "Copy";
+      copyBtn.setAttribute("aria-label", "Copy this reply");
+      copyBtn.addEventListener("click", function () { copyText(message.content, copyBtn); });
+      actions.appendChild(copyBtn);
+      if (isLast) {
+        var regenBtn = document.createElement("button");
+        regenBtn.type = "button";
+        regenBtn.className = "mini-btn message-regen-btn";
+        regenBtn.textContent = "Regenerate";
+        regenBtn.setAttribute("aria-label", "Regenerate this reply");
+        regenBtn.addEventListener("click", regenerate);
+        actions.appendChild(regenBtn);
+      }
+      wrap.appendChild(actions);
+    }
     return wrap;
   }
 
@@ -188,7 +246,9 @@
     els.emptyState.style.display = hasMessages ? "none" : "";
     els.messages.style.display = hasMessages ? "" : "none";
     if (!hasMessages) { return; }
-    conv.messages.forEach(function (m) { els.messages.appendChild(messageElement(m)); });
+    conv.messages.forEach(function (m, i) {
+      els.messages.appendChild(messageElement(m, i === conv.messages.length - 1));
+    });
     scrollToBottom();
   }
 
@@ -202,13 +262,7 @@
     if (!btn) { return; }
     var code = "";
     try { code = decodeURIComponent(btn.getAttribute("data-code") || ""); } catch (e) {}
-    function done() {
-      btn.textContent = "Copied";
-      setTimeout(function () { btn.textContent = "Copy"; }, 1600);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code).then(done, function () {});
-    }
+    copyText(code, btn);
   });
 
   /* ---------------- Models / connection ---------------- */
@@ -228,16 +282,26 @@
       empty.value = "";
       empty.textContent = "No models found";
       els.modelSelect.appendChild(empty);
+      els.modelInfo.textContent = "";
       return;
     }
-    models.forEach(function (name) {
+    models.forEach(function (model) {
       var opt = document.createElement("option");
-      opt.value = name;
-      opt.textContent = name;
+      opt.value = model.name;
+      opt.textContent = model.name;
       els.modelSelect.appendChild(opt);
     });
-    els.modelSelect.value = models.indexOf(wanted) !== -1 ? wanted : models[0];
+    var names = models.map(function (m) { return m.name; });
+    els.modelSelect.value = names.indexOf(wanted) !== -1 ? wanted : names[0];
     if (conv && !conv.model) { conv.model = els.modelSelect.value; }
+    renderModelInfo();
+  }
+
+  function renderModelInfo() {
+    var selected = null;
+    models.forEach(function (m) { if (m.name === els.modelSelect.value) { selected = m; } });
+    var info = Core.modelInfoText(selected);
+    els.modelInfo.textContent = selected ? (info || "") : "";
   }
 
   function refreshModels() {
@@ -249,8 +313,7 @@
       })
       .then(function (data) {
         models = (data && Array.isArray(data.models) ? data.models : [])
-          .map(function (m) { return m && m.name; })
-          .filter(function (n) { return typeof n === "string" && n; });
+          .filter(function (m) { return m && typeof m.name === "string" && m.name; });
         renderModelOptions();
         if (models.length) {
           setConnection("ok", "Connected · " + models.length + (models.length === 1 ? " model" : " models"));
@@ -296,7 +359,29 @@
     saveConversations();
     renderSidebar();
     renderMessages();
+    streamReply(conv);
+  }
 
+  function regenerate() {
+    if (streaming) { return; }
+    var conv = activeConversation();
+    if (!conv || !conv.messages.length) { return; }
+    var last = conv.messages[conv.messages.length - 1];
+    if (last.role !== "assistant") { return; }
+    var model = els.modelSelect.value || conv.model;
+    if (!model) {
+      setConnection("bad", "No model selected — is Ollama running?");
+      els.banner.hidden = false;
+      return;
+    }
+    conv.model = model;
+    conv.messages.pop();
+    saveConversations();
+    renderMessages();
+    streamReply(conv);
+  }
+
+  function streamReply(conv) {
     var assistant = { role: "assistant", content: "", at: Date.now() };
     conv.messages.push(assistant);
     var el = messageElement(assistant);
@@ -339,7 +424,9 @@
       function pump() {
         return reader.read().then(function (result) {
           if (result.done) {
-            parser.flush().forEach(function (obj) { assistant.content += Core.extractDelta(obj); });
+            parser.push(decoder.decode()).concat(parser.flush()).forEach(function (obj) {
+              assistant.content += Core.extractDelta(obj);
+            });
             return;
           }
           var chunk = decoder.decode(result.value, { stream: true });
@@ -375,7 +462,7 @@
       conv.updatedAt = Date.now();
       saveConversations();
       renderSidebar();
-      scrollToBottom();
+      if (activeId === conv.id) { renderMessages(); }
       els.composerInput.focus();
     });
   }
@@ -408,7 +495,13 @@
   els.menuBtn.addEventListener("click", openSidebar);
   els.scrim.addEventListener("click", closeSidebar);
 
-  els.newChatBtn.addEventListener("click", function () {
+  function newConversation() {
+    var current = activeConversation();
+    if (current && current.messages.length === 0) {
+      closeSidebar();
+      els.composerInput.focus();
+      return;
+    }
     var conv = Core.createConversation(els.modelSelect.value || "");
     conversations.unshift(conv);
     activeId = conv.id;
@@ -416,12 +509,43 @@
     closeSidebar();
     renderAll();
     els.composerInput.focus();
+  }
+  els.newChatBtn.addEventListener("click", newConversation);
+
+  els.searchInput.addEventListener("input", renderSidebar);
+
+  els.exportBtn.addEventListener("click", function () {
+    var conv = activeConversation();
+    if (!conv || !conv.messages.length) { return; }
+    var blob = new Blob([Core.conversationToMarkdown(conv)], { type: "text/markdown" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = Core.exportFilename(conv);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (!(event.ctrlKey || event.metaKey)) { return; }
+    if (event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      newConversation();
+    } else if (event.key === "/") {
+      event.preventDefault();
+      els.composerInput.focus();
+    }
   });
 
   els.modelSelect.addEventListener("change", function () {
-    var conv = ensureConversation();
-    conv.model = els.modelSelect.value;
-    saveConversations();
+    var conv = activeConversation();
+    if (conv) {
+      conv.model = els.modelSelect.value;
+      saveConversations();
+    }
+    renderModelInfo();
   });
 
   els.refreshModelsBtn.addEventListener("click", refreshModels);

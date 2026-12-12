@@ -16,14 +16,22 @@
       <p class="brand-sub">A gathering place for your<br>Ollama models</p>
     </div>
 
-    <button id="new-chat-btn" class="new-chat-btn" type="button">
+    <button id="new-chat-btn" class="new-chat-btn" type="button" title="New conversation (Ctrl/⌘+K)">
       <span aria-hidden="true">+</span> New conversation
     </button>
+
+    <label class="search-box">
+      <span class="visually-hidden">Search conversations</span>
+      <input id="search-input" type="search" placeholder="Search conversations…" autocomplete="off">
+    </label>
 
     <nav id="conversation-list" class="conversation-list" aria-label="Saved conversations"></nav>
 
     <div class="sidebar-foot">
-      <button id="settings-btn" class="quiet-btn" type="button">Settings</button>
+      <div class="sidebar-foot-actions">
+        <button id="settings-btn" class="quiet-btn" type="button">Settings</button>
+        <button id="export-btn" class="quiet-btn" type="button" title="Download this conversation as a Markdown file">Export</button>
+      </div>
       <p class="sidebar-note">Conversations are saved<br>in this browser only.</p>
     </div>
   </aside>
@@ -39,6 +47,7 @@
           <option value="">No models found</option>
         </select>
         <button id="refresh-models-btn" class="quiet-btn" type="button" title="Ask Ollama which models are installed">Refresh</button>
+        <span id="model-info" class="model-info"></span>
       </div>
       <span id="connection-status" class="connection-status" role="status">Checking Ollama…</span>
     </header>
@@ -71,6 +80,9 @@
         <span>Temperature <em>(0 = precise, 1 = creative)</em></span>
         <input id="setting-temperature" type="number" min="0" max="2" step="0.1">
       </label>
+      <p class="shortcuts-note">Keyboard: <kbd>Ctrl/⌘+K</kbd> new conversation ·
+        <kbd>Ctrl/⌘+/</kbd> jump to the message box ·
+        <kbd>Enter</kbd> send · <kbd>Shift+Enter</kbd> new line</p>
       <div class="settings-actions">
         <button id="settings-save-btn" class="primary-btn" type="button">Save settings</button>
         <button id="settings-close-btn" class="quiet-btn" type="button">Close</button>

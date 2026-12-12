@@ -197,7 +197,8 @@
     if (!/^https?:\/\/[^\s]+$/i.test(baseUrl)) { baseUrl = DEFAULT_BASE_URL; }
     baseUrl = baseUrl.replace(/\/+$/, "");
 
-    var temperature = Number(s.temperature);
+    var temperature = (s.temperature === "" || s.temperature == null)
+      ? NaN : Number(s.temperature);
     if (!isFinite(temperature)) { temperature = 0.7; }
     temperature = Math.min(2, Math.max(0, temperature));
 
@@ -286,6 +287,60 @@
     return "";
   }
 
+  /* ---------------- Search, export, model info ---------------- */
+
+  function filterConversations(conversations, query) {
+    var list = Array.isArray(conversations) ? conversations : [];
+    var q = String(query == null ? "" : query).trim().toLowerCase();
+    if (!q) { return list.slice(); }
+    return list.filter(function (conv) {
+      if (!conv) { return false; }
+      if (String(conv.title || "").toLowerCase().indexOf(q) !== -1) { return true; }
+      return (conv.messages || []).some(function (m) {
+        return String((m && m.content) || "").toLowerCase().indexOf(q) !== -1;
+      });
+    });
+  }
+
+  function conversationToMarkdown(conversation) {
+    var conv = conversation || {};
+    var lines = ["# " + (conv.title || "Conversation"), ""];
+    if (conv.model) { lines.push("Model: `" + conv.model + "`", ""); }
+    (conv.messages || []).forEach(function (m) {
+      if (!m || (m.role !== "user" && m.role !== "assistant")) { return; }
+      lines.push("## " + (m.role === "user" ? "You" : "Model"), "");
+      lines.push(String(m.content || ""), "");
+    });
+    return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+  }
+
+  function exportFilename(conversation) {
+    var title = String((conversation && conversation.title) || "conversation")
+      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+    return (title || "conversation") + ".md";
+  }
+
+  function formatBytes(bytes) {
+    var n = Number(bytes);
+    if (!isFinite(n) || n <= 0) { return ""; }
+    var units = ["B", "KB", "MB", "GB", "TB"];
+    var i = 0;
+    while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+    return (i === 0 ? String(Math.round(n)) : n.toFixed(1)) + " " + units[i];
+  }
+
+  // model: an entry from Ollama's /api/tags (name, size, details{...})
+  function modelInfoText(model) {
+    if (!model || typeof model !== "object") { return ""; }
+    var parts = [];
+    var details = model.details || {};
+    if (details.parameter_size) { parts.push(String(details.parameter_size) + " parameters"); }
+    if (details.quantization_level) { parts.push(String(details.quantization_level)); }
+    var size = formatBytes(model.size);
+    if (size) { parts.push(size); }
+    return parts.join(" · ");
+  }
+
   return {
     DEFAULT_BASE_URL: DEFAULT_BASE_URL,
     escapeHtml: escapeHtml,
@@ -297,6 +352,11 @@
     parseConversations: parseConversations,
     serializeConversations: serializeConversations,
     buildChatPayload: buildChatPayload,
-    extractDelta: extractDelta
+    extractDelta: extractDelta,
+    filterConversations: filterConversations,
+    conversationToMarkdown: conversationToMarkdown,
+    exportFilename: exportFilename,
+    formatBytes: formatBytes,
+    modelInfoText: modelInfoText
   };
 });
