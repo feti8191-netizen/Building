@@ -1,66 +1,88 @@
-# The Village
+# Majlis
 
-A small village-building game for the browser, inspired by the Digital
-Civilization Space. Six founders — Mira, Tomas, Ingrid, Elias, Sana and
-Jonah — have arrived at an empty green. Build them a village worth living in.
+A calm, beautiful chat interface for the [Ollama](https://ollama.com) models
+running on your own computer — warm ivory paper, charcoal type, olive and
+terracotta accents, editorial serif headings.
 
-No build step, no dependencies: plain HTML, CSS and JavaScript.
+No build step, no accounts, no tracking. Plain HTML, CSS, and JavaScript that
+talks only to your local Ollama. Conversations are saved in your browser.
 
-## Also in this repo: Majlis
-
-[`ollama-chat/`](ollama-chat/) contains **Majlis**, a calm, beautiful chat
-interface for your local [Ollama](https://ollama.com) models — streaming
-replies, conversation history, and the same ivory/olive/terracotta style.
-See [`ollama-chat/README.md`](ollama-chat/README.md) to run it.
-
-## How to play
-
-- **Build**: choose a building from the Build menu, then click a tile on the
-  village map to place it. Houses raise your population cap; farms, lumber
-  camps, quarries and markets produce resources; parks and wells keep people
-  happy. Lumber camps beside a forest and quarries beside a hill produce more.
-- **Advance Day**: each day your buildings produce, your villagers eat
-  (1 food each), and happy, well-housed villages attract newcomers. Watch the
-  Chronicle — traders, storms and small oddities happen.
-- **Demolish**: take a building down and recover half its materials.
-- **Goal**: build the **Town Hall**, reach a **population of 20**, and hold
-  **happiness at 70% or above**. Then keep playing as long as you like.
-
-Progress saves automatically in your browser's local storage. The Reset
-button starts a fresh village.
-
-## Run it locally
-
-Clone the repo, then either open `index.html` directly in your browser, or
-serve the folder with a tiny static server:
+## Run it
 
 ```bash
-git clone https://github.com/feti8191-netizen/Building.git
-cd Building
-python3 -m http.server 8000
-# then open http://localhost:8000
+git clone https://github.com/feti8191-netizen/Majlis.git
+cd Majlis
+python3 -m http.server 8001
 ```
 
-Opening `index.html` as a file works too — everything is relative paths.
+Then open **http://localhost:8001** — the chat is the main page.
+
+(Opening `index.html` directly in a browser also works, but serving it as
+above is the reliable way.)
+
+## Set up Ollama
+
+1. Install Ollama from [ollama.com](https://ollama.com).
+2. Pull a model, for example:
+
+   ```bash
+   ollama pull llama3.1
+   ```
+
+3. Make sure Ollama is running:
+
+   ```bash
+   ollama serve
+   ```
+
+Majlis checks `http://localhost:11434` by default, lists your installed
+models in the picker at the top, and streams replies as they are generated.
+
+## If Majlis can't reach Ollama
+
+The app shows a help banner, but the usual fixes are:
+
+- **Ollama isn't running** — start it with `ollama serve`.
+- **No models installed** — pull one, e.g. `ollama pull llama3.1`, then hit
+  **Refresh** next to the model picker.
+- **Browser blocked (CORS)** — restart Ollama allowing web pages to talk to it:
+
+  ```bash
+  OLLAMA_ORIGINS="*" ollama serve
+  ```
+
+  `"*"` allows any website to reach your Ollama while it runs. To scope it to
+  just this app, use the address you serve Majlis from instead, for example:
+
+  ```bash
+  OLLAMA_ORIGINS="http://localhost:8001" ollama serve
+  ```
+
+- **Ollama is on another address or port** — change it in **Settings** inside
+  the app. The default is `http://localhost:11434`.
+
+## Features
+
+- Model picker populated from Ollama's `/api/tags`, switchable per conversation
+- Streaming replies via `/api/chat`, with a Stop button
+- Sidebar conversation history: new, rename, delete — saved in `localStorage`
+- Markdown rendering with code blocks and a Copy button; model output is
+  always escaped, so raw HTML in a reply can never run in the page
+- Settings: Ollama address, system prompt, temperature
+- Enter to send, Shift+Enter for a new line; responsive with a collapsing
+  sidebar on mobile
 
 ## Project structure
 
 ```
-index.html      page structure
-css/style.css   editorial ivory/olive/terracotta styling
-js/game.js      game logic (testable under Node) + browser UI
+index.html      The chat interface (the main page)
+css/style.css   All styling
+js/core.js      Pure logic: markdown, NDJSON parsing, storage, payloads
+js/app.js       Browser UI and Ollama communication
 ```
 
-The game logic in `js/game.js` is separate from the DOM and exports its
-functions under Node, so you can experiment in a REPL:
+## Extending it
 
-```bash
-node -e "const g=require('./js/game.js'); const s=g.createInitialState(); g.placeBuilding(s,0,0,'farm'); g.advanceDay(s,()=>0.99); console.log(s.resources)"
-```
-
-## Ideas to make it your own
-
-- Add a building (a school? a lighthouse by the river?) in `BUILDINGS`.
-- Change the terrain layout in `TERRAIN_MAP`.
-- Give the founders new daily activities, or add chronicle events.
-- Raise the goal in `GOAL` once 20 villagers feels too easy.
+`js/core.js` has no DOM access and can be loaded under Node for testing.
+`js/app.js` owns all rendering and network calls. Everything is vanilla —
+edit a file, refresh the page.
