@@ -350,6 +350,7 @@ button { font-family: inherit; cursor: pointer; }
   background: rgba(23,23,23,0.32);
   display: grid; place-items: center; padding: 20px;
 }
+.modal-backdrop[hidden] { display: none; }
 .modal {
   width: min(520px, 100%); background: var(--surface);
   border: 1px solid var(--line); border-radius: 32px; padding: 30px;
