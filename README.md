@@ -1,17 +1,22 @@
-# Majlis
+# Petal — Ollama chat studio
 
-A calm, beautiful chat interface for the [Ollama](https://ollama.com) models
-running on your own computer — warm ivory paper, charcoal type, olive and
-terracotta accents, editorial serif headings.
+A soft, scrapbook-style chat app for your own [Ollama](https://ollama.com) models.
+Off-white paper, bubblegum pink, mono labels, dotted journal grid — and everything
+runs locally. Your conversations never leave your computer.
 
-Majlis lives in this repository, **Building**
-([feti8191-netizen/Building](https://github.com/feti8191-netizen/Building)).
-The chat interface is the main page at the root of the repo.
-
-No build step, no accounts, no tracking. Plain HTML, CSS, and JavaScript that
-talks only to your local Ollama. Conversations are saved in your browser.
+This app lives at the **root of the `Building` repository**: `index.html` is the
+chat interface. There is no separate repo and no subfolder app.
 
 ## Run it
+
+You need [Ollama](https://ollama.com) installed with at least one model pulled:
+
+```bash
+ollama pull llama3.2
+ollama serve
+```
+
+Then clone (or update) this repo and serve the folder:
 
 ```bash
 git clone https://github.com/feti8191-netizen/Building.git
@@ -19,9 +24,7 @@ cd Building
 python3 -m http.server 8001
 ```
 
-Then open **http://localhost:8001** — the chat is the main page.
-
-Already cloned it before? Just update:
+Already cloned before? Just update:
 
 ```bash
 cd Building
@@ -29,80 +32,49 @@ git pull
 python3 -m http.server 8001
 ```
 
-(Opening `index.html` directly in a browser also works, but serving it as
-above is the reliable way.)
+Open <http://localhost:8001> — Petal is the main page.
 
-## Set up Ollama
+## If Ollama won't connect
 
-1. Install Ollama from [ollama.com](https://ollama.com).
-2. Pull a model, for example:
+Browsers block pages from calling Ollama unless the origin is allowed.
+Restart Ollama with this page allowed:
 
-   ```bash
-   ollama pull llama3.1
-   ```
+```bash
+OLLAMA_ORIGINS="http://localhost:8001" ollama serve
+```
 
-3. Make sure Ollama is running:
+On Windows, add `OLLAMA_ORIGINS` = `http://localhost:8001` in Environment
+Variables, then restart Ollama from the tray.
 
-   ```bash
-   ollama serve
-   ```
+Also check:
 
-Majlis checks `http://localhost:11434` by default, lists your installed
-models in the picker at the top, and streams replies as they are generated.
-The dot next to the connection status shows green when Ollama is reachable.
-
-## If Majlis can't reach Ollama
-
-The app shows a help banner, but the usual fixes are:
-
-- **Ollama isn't running** — start it with `ollama serve`.
-- **No models installed** — pull one, e.g. `ollama pull llama3.1`, then hit
-  **Refresh** next to the model picker.
-- **Browser blocked (CORS)** — restart Ollama allowing web pages to talk to it:
-
-  ```bash
-  OLLAMA_ORIGINS="*" ollama serve
-  ```
-
-  `"*"` allows any website to reach your Ollama while it runs. To scope it to
-  just this app, use the address you serve Majlis from instead, for example:
-
-  ```bash
-  OLLAMA_ORIGINS="http://localhost:8001" ollama serve
-  ```
-
-- **Ollama is on another address or port** — change it in **Settings** inside
-  the app. The default is `http://localhost:11434`.
+- `ollama list` shows at least one model (pull one if empty)
+- The address in Petal **Settings** matches where Ollama listens
+  (default `http://localhost:11434`)
+- You opened the page via `http://localhost:8001`, not as a `file://` path
 
 ## Features
 
-- Model picker populated from Ollama's `/api/tags`, switchable per
-  conversation, with model size / parameter info when Ollama provides it
-- Connection status indicator (connected / unreachable) with a help banner
-  and retry when Ollama can't be reached
-- Streaming replies via `/api/chat`, with a Stop button
-- Sidebar conversation history: new, rename, delete — saved in `localStorage`
-- Search conversations by title or message text
-- Copy any assistant reply, regenerate the last reply, and export the
-  current conversation as a Markdown file
-- Markdown rendering with code blocks and a Copy button; model output is
-  always escaped, so raw HTML in a reply can never run in the page
+- Model picker from your installed Ollama models, with size/parameter info
+  and a live connection status card
+- Streaming replies with **Stop**, **Regenerate**, and **Copy**
+- Safe Markdown rendering (headings, lists, quotes, links) and code blocks
+  with one-tap copy — model output can never inject HTML
+- Conversation notebook: search, rename, delete, auto-titles,
+  saved in your browser's local storage
+- Export any conversation as Markdown
 - Settings: Ollama address, system prompt, temperature
-- Keyboard shortcuts: `Ctrl/⌘+K` new conversation, `Ctrl/⌘+/` jump to the
-  message box, `Enter` to send, `Shift+Enter` for a new line
-- Responsive, with a collapsing sidebar on mobile
+- Keyboard: `Enter` send · `Shift+Enter` new line · `Ctrl/⌘+K` new chat ·
+  `Ctrl/⌘+/` focus composer · `Esc` close dialogs
+- Responsive layout with a slide-in sidebar on phones
 
-## Project structure
+## Project layout
 
 ```
-index.html      The chat interface (the main page, at the repo root)
-css/style.css   All styling
-js/core.js      Pure logic: markdown, NDJSON parsing, storage, payloads
-js/app.js       Browser UI and Ollama communication
+index.html      the chat interface (repo root)
+css/style.css   pink scrapbook design system
+js/core.js      pure logic: markdown, NDJSON streaming parser, settings
+js/app.js       UI wiring and Ollama API calls
 ```
 
-## Extending it
-
-`js/core.js` has no DOM access and can be loaded under Node for testing.
-`js/app.js` owns all rendering and network calls. Everything is vanilla —
-edit a file, refresh the page.
+No build step, no dependencies. Vanilla HTML/CSS/JS.

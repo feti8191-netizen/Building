@@ -1,12 +1,12 @@
 /*
- * Majlis core — pure logic with no DOM access, so it can be unit-tested
+ * Petal core — pure logic with no DOM access, so it can be unit-tested
  * under Node as well as used in the browser.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
     module.exports = factory();
   } else {
-    root.MajlisCore = factory();
+    root.PetalCore = factory();
   }
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
