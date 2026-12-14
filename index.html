@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Lantern Majlis — a tiny dusk game</title>
+<title>Dune &amp; Tide — a tiny island adventure</title>
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">
 {"imports":{"three":"./js/vendor/three.module.js","three/addons/":"./js/vendor/addons/"}}
@@ -13,51 +13,70 @@
 <canvas id="scene"></canvas>
 
 <header id="hud" class="hidden">
-  <div class="brand">Lantern <em>Majlis</em></div>
-  <div class="chips">
-    <div class="chip"><span class="chip-label">Lanterns</span><strong id="hud-lanterns">0 / 5</strong></div>
-    <div class="chip"><span class="chip-label">Dates</span><strong id="hud-dates">0 / 12</strong></div>
-    <div class="chip"><span class="chip-label">Score</span><strong id="hud-score">0</strong></div>
-    <div class="chip" id="chip-time"><span class="chip-label">Dusk left</span><strong id="hud-time">2:00</strong></div>
+  <div class="hud-left">
+    <div class="brand">Dune <em>&amp;</em> Tide</div>
+    <div id="quest" class="quest">Find the Sun Keys · 0/3</div>
   </div>
-  <div class="hud-btns">
-    <button id="btn-mute" aria-label="Toggle sound">♪</button>
-    <button id="btn-restart" aria-label="Restart">↺</button>
+  <div class="compass" aria-label="Compass to objective">
+    <div id="compass-arrow"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 L20 20 L12 15.5 L4 20 Z" fill="#fff"/></svg></div>
+    <div class="compass-meta"><span id="compass-label">Sun Key</span><strong id="compass-dist">— m</strong></div>
+  </div>
+  <div class="hud-right">
+    <div class="chips">
+      <div class="chip"><span class="chip-label">Hearts</span><strong id="hud-hearts">♥♥♥</strong></div>
+      <div class="chip"><span class="chip-label">Keys</span><strong id="hud-keys">🗝 0/3</strong></div>
+      <div class="chip"><span class="chip-label">Coins</span><strong id="hud-coins">● 0</strong></div>
+      <div class="chip"><span class="chip-label">Time</span><strong id="hud-time">0:00</strong></div>
+    </div>
+    <div class="hud-btns">
+      <button id="btn-mute" aria-label="Toggle sound" title="Sound (M)">♪</button>
+      <button id="btn-pause" aria-label="Pause" title="Pause (P)">❚❚</button>
+      <button id="btn-restart" aria-label="Restart" title="Restart">↺</button>
+    </div>
   </div>
 </header>
 
 <div id="toast" class="hidden"></div>
-<div id="combo" class="hidden"></div>
+<div id="vignette"></div>
 
 <section id="card" class="card">
-  <p class="eyebrow">A tiny game in a miniature majlis</p>
-  <h1>Lantern <em>Majlis</em></h1>
-  <p class="lede">Dusk is falling on the majlis. You are the little keeper of light.
-  Gather the <strong>12 golden dates</strong>, touch all <strong>5 lanterns</strong> to light them,
-  and finish before night fully arrives.</p>
+  <p class="eyebrow">A tiny island adventure</p>
+  <h1>Dune <em>&amp;</em> Tide</h1>
+  <p class="lede">Three <strong>Sun Keys</strong> are scattered across the island — in the old ruins,
+  on the crab-guarded beach, and past the moving platforms where the stone golem stomps.
+  Gather them all, open the <strong>Sun Gate</strong>, and light the lighthouse beacon.</p>
   <div class="how">
-    <div><span class="key">W A S D</span> or <span class="key">← ↑ ↓ →</span> to wander</div>
-    <div><span class="key">Shift</span> to hurry · touch joystick on phones</div>
-    <div>Quick pickups in a row build a <strong>combo</strong> multiplier.</div>
+    <div><span class="key">W A S D</span> / <span class="key">← ↑ ↓ →</span> run &nbsp;·&nbsp; <span class="key">Space</span> jump</div>
+    <div><span class="key">Drag</span> orbit camera &nbsp;·&nbsp; <span class="key">Wheel</span> zoom &nbsp;·&nbsp; <span class="key">Shift</span> sprint</div>
+    <div>Stomp crabs &amp; the golem from above. Touch a torch to set a checkpoint. Mind the tide!</div>
   </div>
-  <button id="btn-start" class="primary">Light the majlis →</button>
-  <p class="fine">3D props modelled in Blender by Muse · sound generated live, no files</p>
+  <button id="btn-start" class="primary" disabled>Charting the island…</button>
+  <p class="fine" id="load-note">Loading island treasures…</p>
+</section>
+
+<section id="pausecard" class="card small hidden">
+  <p class="eyebrow">Paused</p>
+  <h1>Resting in<br>the shade</h1>
+  <p class="lede">The tide waits for no one — well, except now.</p>
+  <button id="btn-resume" class="primary">Keep exploring →</button>
+  <button id="btn-restart2" class="ghost">Restart the adventure</button>
 </section>
 
 <section id="endcard" class="card hidden">
-  <p class="eyebrow" id="end-eyebrow">The majlis glows</p>
-  <h1 id="end-title">Every lantern lit ✦</h1>
+  <p class="eyebrow" id="end-eyebrow">The beacon is lit</p>
+  <h1 id="end-title">Sun over<br>Dune &amp; Tide ✦</h1>
   <p class="lede" id="end-text"></p>
   <div class="stats">
-    <div><span>Score</span><strong id="end-score">0</strong></div>
     <div><span>Time</span><strong id="end-time">0:00</strong></div>
-    <div><span>Best combo</span><strong id="end-combo">×1</strong></div>
+    <div><span>Coins</span><strong id="end-coins">0</strong></div>
+    <div><span>Score</span><strong id="end-score">0</strong></div>
   </div>
-  <button id="btn-again" class="primary">Play again →</button>
+  <button id="btn-again" class="primary">Sail again →</button>
 </section>
 
 <div id="joy" class="hidden"><div id="joy-knob"></div></div>
-<div id="loading">Pouring the gahwa… loading the majlis</div>
+<button id="btn-jump" class="hidden" aria-label="Jump">Jump</button>
+<div id="loading">Raising the palms…</div>
 
 <script type="module" src="js/game.js"></script>
 </body>

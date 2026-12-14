@@ -1,40 +1,41 @@
-# Lantern Majlis 🏮
+# Dune & Tide
 
-A tiny, cozy browser game set in a miniature majlis diorama at dusk.
-You are the keeper of light: gather the **12 golden dates**, touch all
-**5 lanterns** to light them, and finish before night fully arrives (2 minutes).
+A colorful low-poly island adventure platformer in the browser.
+Find the **3 Sun Keys** (ruins platforming, crab-guarded beach, golem islet
+across the moving platforms), open the **Sun Gate**, and light the lighthouse
+beacon.
 
-The 3D props — sofa, dallah, palm, rug, cushions, hanging and floor lanterns —
-were modelled in **Blender** by Muse and exported as GLB assets in `assets/` (base64-encoded `.glb.b64` so the repo stays text-only; the game decodes them at load).
-Sound is generated live with WebAudio; there are no audio files.
+## Play
 
-## How to play
+Clone (or update) the repo, then serve the folder over HTTP
+(ES modules + asset fetch need it — opening the file directly won't work):
 
-- **W A S D** or **arrow keys** — wander around the majlis
-- **Shift** — hurry (sparkle trail included)
-- **Touch joystick** on phones/tablets
-- Quick pickups in a row build a **combo multiplier**
-- Score: date = 100 × combo, lantern = 250 × combo, plus a time bonus for finishing early
-
-## Run it
-
-```bash
+```sh
 git clone https://github.com/feti8191-netizen/Building.git
 cd Building
+# already cloned? update instead with: git pull
 python3 -m http.server 8001
+# open http://localhost:8001
 ```
 
-Then open <http://localhost:8001> in your browser.
+## Controls
 
-> Everything is in this repo — Three.js is vendored in `js/vendor/`,
-> so the game works offline once cloned. (Serve it over http as above;
-> opening `index.html` as a file won't load the 3D models.)
+- **WASD / arrows** — run (camera-relative) · **Shift** — sprint
+- **Space** — jump (coyote time + input buffer; stomp enemies from above)
+- **Drag** — orbit camera · **Wheel** — zoom
+- **P / Esc** — pause · **M** — mute
+- Touch: left joystick, Jump button, drag right half to orbit
 
-## What's inside
+## Tech
 
-- `index.html` — page + HUD + cards
-- `css/style.css` — ivory / olive / terracotta editorial UI
-- `js/game.js` — Three.js scene, movement, collisions, combo, timer, WebAudio chimes
-- `assets/majlis-set.glb.b64` — the diorama (walls, arches, sofa, table, dallah, palm, rug…)
-- `assets/lantern.glb.b64` — hanging lantern prop
-- `assets/floor-lantern.glb.b64` — floor lantern prop
+- Three.js r160, vendored in `js/vendor/` (ES modules + importmap).
+- Blender GLB props ship as base64 text in `assets/<name>.glb.b64`;
+  the game decodes them to an `ArrayBuffer` and parses with `GLTFLoader`.
+  Any missing/broken asset falls back to a procedural placeholder
+  (console warning), so the game never breaks.
+- Static geometry is merged by material per asset (named moving parts —
+  hero limbs, gate doors, chest lid, torch flames — stay separate).
+- Terrain is an analytic height function shared by mesh + physics.
+- Music and SFX are generated live with WebAudio — no audio files.
+- Test hooks: `window.__game` (`snapshot()`, `teleport(x,z)`, `giveKey()`,
+  `openGate()`, `win()`, `hurt()`, `assets`, `state`, `player`, `enemies`).
