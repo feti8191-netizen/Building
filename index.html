@@ -2,81 +2,88 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Dune &amp; Tide — a tiny island adventure</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Vela Harvest — teach a drone your language</title>
 <link rel="stylesheet" href="css/style.css">
-<script type="importmap">
-{"imports":{"three":"./js/vendor/three.module.js","three/addons/":"./js/vendor/addons/"}}
-</script>
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.js","three/addons/":"./js/vendor/addons/"}}</script>
 </head>
 <body>
-<canvas id="scene"></canvas>
-
-<header id="hud" class="hidden">
-  <div class="hud-left">
-    <div class="brand">Dune <em>&amp;</em> Tide</div>
-    <div id="quest" class="quest">Find the Sun Keys · 0/3</div>
-  </div>
-  <div class="compass" aria-label="Compass to objective">
-    <div id="compass-arrow"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 L20 20 L12 15.5 L4 20 Z" fill="#fff"/></svg></div>
-    <div class="compass-meta"><span id="compass-label">Sun Key</span><strong id="compass-dist">— m</strong></div>
-  </div>
-  <div class="hud-right">
-    <div class="chips">
-      <div class="chip"><span class="chip-label">Hearts</span><strong id="hud-hearts">♥♥♥</strong></div>
-      <div class="chip"><span class="chip-label">Keys</span><strong id="hud-keys">🗝 0/3</strong></div>
-      <div class="chip"><span class="chip-label">Coins</span><strong id="hud-coins">● 0</strong></div>
-      <div class="chip"><span class="chip-label">Time</span><strong id="hud-time">0:00</strong></div>
-    </div>
-    <div class="hud-btns">
-      <button id="btn-mute" aria-label="Toggle sound" title="Sound (M)">♪</button>
-      <button id="btn-pause" aria-label="Pause" title="Pause (P)">❚❚</button>
-      <button id="btn-restart" aria-label="Restart" title="Restart">↺</button>
-    </div>
+<header>
+  <div class="brand"><span class="logo">✦</span><div><h1>Vela <em>Harvest</em></h1><p>Program the drone. In Vela.</p></div></div>
+  <div id="resources" class="resources"></div>
+  <div class="head-btns">
+    <button id="btn-sound" title="Sound">♪</button>
+    <button id="btn-help" title="Help">?</button>
+    <button id="btn-reset" title="Reset save">↺</button>
   </div>
 </header>
 
-<div id="toast" class="hidden"></div>
-<div id="vignette"></div>
+<main>
+  <section id="stage">
+    <canvas id="scene"></canvas>
+    <div id="stage-hud">
+      <div class="chip" id="hud-field">Field 3×3</div>
+      <div class="chip" id="hud-pos">Drone 0,0</div>
+      <div class="chip" id="hud-tile">soil</div>
+      <div class="chip season" id="hud-season">☀ Morning</div>
+    </div>
+    <div id="toast" class="hidden"></div>
+    <div id="mobile-tabs">
+      <button data-tab="farm" class="active">Farm</button>
+      <button data-tab="code">Code</button>
+      <button data-tab="learn">Learn</button>
+    </div>
+  </section>
 
-<section id="card" class="card">
-  <p class="eyebrow">A tiny island adventure</p>
-  <h1>Dune <em>&amp;</em> Tide</h1>
-  <p class="lede">Three <strong>Sun Keys</strong> are scattered across the island — in the old ruins,
-  on the crab-guarded beach, and past the moving platforms where the stone golem stomps.
-  Gather them all, open the <strong>Sun Gate</strong>, and light the lighthouse beacon.</p>
-  <div class="how">
-    <div><span class="key">W A S D</span> / <span class="key">← ↑ ↓ →</span> run &nbsp;·&nbsp; <span class="key">Space</span> jump</div>
-    <div><span class="key">Drag</span> orbit camera &nbsp;·&nbsp; <span class="key">Wheel</span> zoom &nbsp;·&nbsp; <span class="key">Shift</span> sprint</div>
-    <div>Stomp crabs &amp; the golem from above. Touch a torch to set a checkpoint. Mind the tide!</div>
-  </div>
-  <button id="btn-start" class="primary" disabled>Charting the island…</button>
-  <p class="fine" id="load-note">Loading island treasures…</p>
-</section>
+  <aside id="panel">
+    <nav id="panel-tabs">
+      <button data-pane="code" class="active">Code</button>
+      <button data-pane="learn">Lessons</button>
+      <button data-pane="tech">Tech tree</button>
+      <button data-pane="docs">Vela guide</button>
+    </nav>
 
-<section id="pausecard" class="card small hidden">
-  <p class="eyebrow">Paused</p>
-  <h1>Resting in<br>the shade</h1>
-  <p class="lede">The tide waits for no one — well, except now.</p>
-  <button id="btn-resume" class="primary">Keep exploring →</button>
-  <button id="btn-restart2" class="ghost">Restart the adventure</button>
-</section>
+    <section id="pane-code" class="pane active">
+      <div id="file-tabs"></div>
+      <div class="editor-wrap">
+        <pre id="gutter"></pre>
+        <div class="code-stack">
+          <pre id="highlight" aria-hidden="true"></pre>
+          <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+        </div>
+      </div>
+      <div class="run-row">
+        <button id="btn-run" class="primary">▶ Run</button>
+        <button id="btn-stop" disabled>■ Stop</button>
+        <label class="speed">Speed
+          <input id="speed" type="range" min="1" max="10" value="4">
+          <span id="speed-label">4×</span>
+        </label>
+        <button id="btn-clear-field" title="Clear crops">Clear field</button>
+      </div>
+      <div id="console" aria-live="polite"></div>
+    </section>
 
-<section id="endcard" class="card hidden">
-  <p class="eyebrow" id="end-eyebrow">The beacon is lit</p>
-  <h1 id="end-title">Sun over<br>Dune &amp; Tide ✦</h1>
-  <p class="lede" id="end-text"></p>
-  <div class="stats">
-    <div><span>Time</span><strong id="end-time">0:00</strong></div>
-    <div><span>Coins</span><strong id="end-coins">0</strong></div>
-    <div><span>Score</span><strong id="end-score">0</strong></div>
-  </div>
-  <button id="btn-again" class="primary">Sail again →</button>
-</section>
+    <section id="pane-learn" class="pane">
+      <div id="lesson-list"></div>
+      <article id="lesson-detail"></article>
+    </section>
 
-<div id="joy" class="hidden"><div id="joy-knob"></div></div>
-<button id="btn-jump" class="hidden" aria-label="Jump">Jump</button>
-<div id="loading">Raising the palms…</div>
+    <section id="pane-tech" class="pane">
+      <p class="pane-intro">Harvests buy knowledge. Unlock bigger fields, new crops — each crop teaches a new idea — and a faster drone.</p>
+      <div id="tech-list"></div>
+    </section>
+
+    <section id="pane-docs" class="pane">
+      <div id="docs"></div>
+    </section>
+  </aside>
+</main>
+
+<div id="modal" class="hidden"><div class="modal-card">
+  <button id="modal-close">✕</button>
+  <div id="modal-body"></div>
+</div></div>
 
 <script type="module" src="js/game.js"></script>
 </body>
